@@ -1,0 +1,96 @@
+﻿version: "3.9"
+
+services:
+  postgres-auth:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: auth_db
+      POSTGRES_USER: auth_user
+      POSTGRES_PASSWORD: devpassword
+    ports:
+      - "5433:5432"
+    volumes:
+      - pg_auth_data:/var/lib/postgresql/data
+
+  postgres-order:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: order_db
+      POSTGRES_USER: order_user
+      POSTGRES_PASSWORD: devpassword
+    ports:
+      - "5434:5432"
+    volumes:
+      - pg_order_data:/var/lib/postgresql/data
+
+  postgres-inventory:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: inventory_db
+      POSTGRES_USER: inventory_user
+      POSTGRES_PASSWORD: devpassword
+    ports:
+      - "5435:5432"
+    volumes:
+      - pg_inventory_data:/var/lib/postgresql/data
+
+  postgres-payment:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: payment_db
+      POSTGRES_USER: payment_user
+      POSTGRES_PASSWORD: devpassword
+    ports:
+      - "5436:5432"
+    volumes:
+      - pg_payment_data:/var/lib/postgresql/data
+
+  postgres-vector:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: vector_db
+      POSTGRES_USER: vector_user
+      POSTGRES_PASSWORD: devpassword
+    ports:
+      - "5437:5432"
+    volumes:
+      - pg_vector_data:/var/lib/postgresql/data
+
+  mongo-catalog:
+    image: mongo:7
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_catalog_data:/data/db
+
+  mongo-notifications:
+    image: mongo:7
+    ports:
+      - "27018:27017"
+    volumes:
+      - mongo_notif_data:/data/db
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+  redpanda:
+    image: redpandadata/redpanda:latest
+    command:
+      - redpanda start
+      - --smp 1
+      - --overprovisioned
+      - --kafka-addr PLAINTEXT://0.0.0.0:9092
+      - --advertise-kafka-addr PLAINTEXT://redpanda:9092
+    ports:
+      - "9092:9092"
+
+volumes:
+  pg_auth_data:
+  pg_order_data:
+  pg_inventory_data:
+  pg_payment_data:
+  pg_vector_data:
+  mongo_catalog_data:
+  mongo_notif_data:
